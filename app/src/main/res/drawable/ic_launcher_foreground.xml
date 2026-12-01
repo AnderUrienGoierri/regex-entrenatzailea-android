@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Left slash / (cyan) -->
+    <path
+        android:fillColor="#FF38BDF8"
+        android:pathData="M34,36 L40,36 L30,72 L24,72 Z" />
+
+    <!-- Right slash / (cyan) -->
+    <path
+        android:fillColor="#FF38BDF8"
+        android:pathData="M78,36 L84,36 L74,72 L68,72 Z" />
+
+    <!-- Dot . (bright match green) -->
+    <path
+        android:fillColor="#FF22C55E"
+        android:pathData="M43,60 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+
+    <!-- Asterisk * (vibrant purple/violet) centered around (60, 47) -->
+    <path
+        android:fillColor="#FFC084FC"
+        android:pathData="M58,35 L62,35 L62,59 L58,59 Z" />
+    <path
+        android:fillColor="#FFC084FC"
+        android:pathData="M49.6,41 L51.6,37.5 L70.4,48.5 L68.4,52 Z" />
+    <path
+        android:fillColor="#FFC084FC"
+        android:pathData="M68.4,37.5 L70.4,41 L51.6,52 L49.6,48.5 Z" />
+
+    <!-- Subtle code underline bar -->
+    <path
+        android:fillColor="#FF58A6FF"
+        android:pathData="M36,76 L72,76 L72,79 L36,79 Z" />
+</vector>
