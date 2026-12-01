@@ -92,6 +92,7 @@ fun MainNavigation(
     }
 
     val activeExercise = activeExerciseId?.let { ExerciseRepository.getById(it) }
+    val totalExercisesCount = ExerciseRepository.allExercises.size
 
     Scaffold(
         containerColor = c.bg,
@@ -100,14 +101,14 @@ fun MainNavigation(
                 title = {
                     if (activeExercise != null) {
                         Text(
-                            text = "Ariketa ${activeExercise.displayNumber} / 47",
+                            text = "Ariketa ${activeExercise.displayNumber} / $totalExercisesCount",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
                     } else {
                         val subtitle = when (currentTab) {
                             BottomTab.TEORIA -> "Teoria (12 Arauak)"
-                            BottomTab.ARIKETAK -> "Ariketak (${completedIds.size}/47)"
+                            BottomTab.ARIKETAK -> "Ariketak (${completedIds.size}/$totalExercisesCount)"
                             BottomTab.AZTERKETA -> "Azterketa"
                             BottomTab.REGEX101 -> "Regex101"
                         }

@@ -464,7 +464,7 @@ private fun ExamMenuView(
             title = "Azterketa Klasean",
             badge = "12 galdera",
             badgeColor = c.accentBlue,
-            description = "Klaseko ariketen (1–35 eta G1–G12) hautaketa ausazkoa, pistarik gabe eta puntuazioarekin.",
+            description = "Klaseko eta etxerako ariketen (1–35, G1–G12 eta E1–E8) hautaketa ausazkoa, pistarik gabe eta puntuazioarekin.",
             onStart = onStartClassExam
         )
 
@@ -480,7 +480,7 @@ private fun ExamMenuView(
             title = "Azterketa Osoa (Simulakroa)",
             badge = "15 galdera",
             badgeColor = c.matchGreen,
-            description = "Klaseko ariketak eta ariketa berriak nahastuta (62 ariketako poltsatik). Azterketa ofizialerako entrenamendu osoena!",
+            description = "Klaseko, etxerako eta azterketa berriko ariketak nahastuta (70 ariketako poltsatik). Azterketa ofizialerako entrenamendu osoena!",
             onStart = onStartMixedExam
         )
     }

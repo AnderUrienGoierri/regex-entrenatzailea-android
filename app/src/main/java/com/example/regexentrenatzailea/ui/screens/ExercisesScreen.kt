@@ -48,12 +48,13 @@ import com.example.regexentrenatzailea.theme.LocalAppColors
 import com.example.regexentrenatzailea.ui.components.ExerciseTypeBadge
 
 private enum class ExerciseFilter(val label: String) {
-    ALL("Guztiak (47)"),
+    ALL("Guztiak (55)"),
     PENDING("Ebatzi gabeak"),
     CAT_1_35("1–35 Ariketak"),
     CAT_OINARRIZKOA("Oinarrizkoa (G1–G4)"),
     CAT_ERTAINA("Ertaina (G5–G8)"),
-    CAT_AURRERATUA("Aurreratua (G9–G12)")
+    CAT_AURRERATUA("Aurreratua (G9–G12)"),
+    CAT_ETXERAKO("Etxerakoak (E1–E8)")
 }
 
 @Composable
@@ -76,6 +77,7 @@ fun ExercisesScreen(
             ExerciseFilter.CAT_OINARRIZKOA -> all.filter { it.category == ExerciseCategory.OINARRIZKOA }
             ExerciseFilter.CAT_ERTAINA -> all.filter { it.category == ExerciseCategory.ERTAINA }
             ExerciseFilter.CAT_AURRERATUA -> all.filter { it.category == ExerciseCategory.AURRERATUA }
+            ExerciseFilter.CAT_ETXERAKO -> all.filter { it.category == ExerciseCategory.ETXERAKO }
         }
     }
 

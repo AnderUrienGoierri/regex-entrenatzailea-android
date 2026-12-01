@@ -4,7 +4,7 @@
 
 ## Deskargatu eta instalatu (Android)
 
-1. Joan **[Releases](../../releases/latest)** atalera eta deskargatu **`RegexEntrenatzailea-v1.0.apk`** fitxategia zure Android mugikorrean.
+1. Joan **[Releases](../../releases/latest)** atalera eta deskargatu **`RegexEntrenatzailea-v1.1.apk`** fitxategia zure Android mugikorrean.
 2. Ireki deskargatutako `.apk` fitxategia.
 3. Beharrezkoa bada, baimendu *"Iturburu ezezagunetako aplikazioak instalatzea"* (*Instalar aplicaciones desconocidas*).
 4. Instalatu eta hasi entrenatzen!
@@ -12,8 +12,8 @@
 ## Aplikazioaren atalak
 
 - **Teoria (12 Arauak):** Klaseko `REGEXP.pdf` teoria osoa, bilatzailea, multzo-iragazkiak (`Oinarria`, `Egitura`, `Aurreratua`, `Errezetak`), sintaxi-koloreztatzea eta *«Probatu adibidea Regex101-en»* botoiak.
-- **Ariketak (47 ariketa):** Klaseko `1–35` ariketak + `G1–G12` gelako ariketak, denbora errealeko **✓ Bai / ✗ Ez** egiaztapenarekin, teklatu-barra azkarrarekin (`^`, `$`, `\d`, `\w`, `\b`, `(?=)`, etab.), pistekin eta teoria-azalpenekin.
-- **Azterketa (62 ariketako poltsa):**
+- **Ariketak (55 ariketa):** Klaseko `1–35` ariketak + `G1–G12` gelako ariketak + `E1–E8` etxerako ariketak (IBAN, CSS koloreak, aldagai-izenak, URLak, traolak, hitz errepikatuak, NAN programa eta IPv4), denbora errealeko **✓ Bai / ✗ Ez** egiaztapenarekin, teklatu-barra azkarrarekin (`^`, `$`, `\d`, `\w`, `\b`, `(?=)`, etab.), pistekin eta teoria-azalpenekin.
+- **Azterketa (70 ariketako poltsa):**
   - **Azterketa Klasean** (12 galdera ausaz klaseko ariketetatik)
   - **Azterketa Berria** (15 ariketa berri: HEX, NIE, MAC, URL, SSH log, txartela ezkutatzea, HTML `href`, lookbehind, pasahitz ultra-segurua...)
   - **Azterketa Osoa / Simulakroa** (15 galdera nahastuta)

@@ -12,7 +12,8 @@ enum class ExerciseCategory(val label: String) {
     ARIKETAK_1_35("1–35 Ariketak"),
     OINARRIZKOA("Oinarrizkoa (G1–G4)"),
     ERTAINA("Ertaina (G5–G8)"),
-    AURRERATUA("Aurreratua (G9–G12)")
+    AURRERATUA("Aurreratua (G9–G12)"),
+    ETXERAKO("Etxerakoak (E1–E8)")
 }
 
 data class Exercise(
