@@ -154,6 +154,9 @@ fun ExamScreen(
             onStartClassExam = {
                 startExam("Azterketa Klasean", ExamRepository.generateClassExam(12))
             },
+            onStartSession2Exam = {
+                startExam("Regex Masters (2. Saioa)", ExamRepository.generateSession2Exam(12))
+            },
             onStartNewExam = {
                 startExam("Azterketa Berria (A1–A15)", ExamRepository.generateNewExam(10))
             },
@@ -238,6 +241,7 @@ private fun ExamMenuView(
     onResumeSavedSession: () -> Unit,
     onDiscardSavedSession: () -> Unit,
     onStartClassExam: () -> Unit,
+    onStartSession2Exam: () -> Unit,
     onStartNewExam: () -> Unit,
     onStartMixedExam: () -> Unit,
     onStartRetryExam: () -> Unit
@@ -461,6 +465,14 @@ private fun ExamMenuView(
         )
 
         ExamModeCard(
+            title = "Regex Masters (2. Saioa)",
+            badge = "12 galdera",
+            badgeColor = c.warnAmber,
+            description = "2. saioko lehiaketa-formatua: Berotzea (Bai ala Ez?), Eraiki, Regex Golfa (laburrena), Ehizatu akatsa eta Finala (NAN+AIZ).",
+            onStart = onStartSession2Exam
+        )
+
+        ExamModeCard(
             title = "Azterketa Klasean",
             badge = "12 galdera",
             badgeColor = c.accentBlue,
@@ -480,7 +492,7 @@ private fun ExamMenuView(
             title = "Azterketa Osoa (Simulakroa)",
             badge = "15 galdera",
             badgeColor = c.matchGreen,
-            description = "Klaseko, etxerako eta azterketa berriko ariketak nahastuta (70 ariketako poltsatik). Azterketa ofizialerako entrenamendu osoena!",
+            description = "Klaseko, etxerako, 2. saioko eta azterketa berriko ariketak nahastuta (98 ariketako poltsatik). Entrenamendu osoena!",
             onStart = onStartMixedExam
         )
     }
@@ -708,25 +720,61 @@ private fun ExamQuestionView(
             }
         }
 
-        RegexInputBar(
-            pattern = userPattern,
-            onPatternChange = {
-                if (!isSubmitted) {
-                    userPattern = it
-                    onDraftChanged(userPattern, userReplacement)
+        if (exercise.type == ExerciseType.BAI_EZ) {
+            Surface(
+                color = c.surface,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, c.accentBlue.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("REGEXA:", color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    RegexCodePill(regex = exercise.solutionRegex)
+                    Text("TESTUA:", color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    InlineCodePill(code = exercise.testText ?: "", color = c.textPrimary)
                 }
-            },
-            flags = flags,
-            onFlagsChange = { if (!isSubmitted) flags = it },
-            isValid = submittedResult?.isValidPattern ?: true,
-            errorMessage = submittedResult?.errorMessage
-        )
+            }
+        } else {
+            if (exercise.type == ExerciseType.GOLFA && exercise.golfParLength != null) {
+                Surface(
+                    color = c.warnAmber.copy(alpha = 0.12f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, c.warnAmber.copy(alpha = 0.55f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Regex Golfa · Ahalik eta laburrena!", color = c.warnAmber, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("${userPattern.length} kar. (Par ≤ ${exercise.golfParLength})", color = c.textPrimary, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+            }
 
-        if (!isSubmitted) {
-            QuickSymbolBar(onInsert = { sym ->
-                userPattern += sym
-                onDraftChanged(userPattern, userReplacement)
-            })
+            RegexInputBar(
+                pattern = userPattern,
+                onPatternChange = {
+                    if (!isSubmitted) {
+                        userPattern = it
+                        onDraftChanged(userPattern, userReplacement)
+                    }
+                },
+                flags = flags,
+                onFlagsChange = { if (!isSubmitted) flags = it },
+                isValid = submittedResult?.isValidPattern ?: true,
+                errorMessage = submittedResult?.errorMessage
+            )
+
+            if (!isSubmitted) {
+                QuickSymbolBar(onInsert = { sym ->
+                    userPattern += sym
+                    onDraftChanged(userPattern, userReplacement)
+                })
+            }
         }
 
         if (exercise.type == ExerciseType.ORDEZKATU) {
@@ -793,7 +841,7 @@ private fun ExamQuestionView(
             ExamCasesCard("✗ Ez, baztertu behar du", c.errorRed, ezList, isSubmitted, false)
         }
 
-        if (exercise.testText != null) {
+        if (exercise.testText != null && exercise.type != ExerciseType.BAI_EZ) {
             Surface(
                 color = c.surface,
                 shape = RoundedCornerShape(10.dp),
@@ -822,40 +870,70 @@ private fun ExamQuestionView(
         }
 
         if (!isSubmitted) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        val failRes = ExerciseCheckResult(
-                            isValidPattern = true,
-                            allPassed = false,
-                            statusMessage = "Saltatuta — huts egindakoetan gorde da."
-                        )
-                        submittedResult = failRes
-                        onAnswerSubmitted(userPattern, false)
-                    },
-                    border = BorderStroke(1.dp, c.border),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = c.textSecondary),
-                    modifier = Modifier.weight(0.4f)
+            if (exercise.type == ExerciseType.BAI_EZ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Saltatu", fontSize = 13.sp)
+                    Button(
+                        onClick = {
+                            val passed = exercise.expectedBoolAnswer == true
+                            submittedResult = ExerciseCheckResult(isValidPattern = true, allPassed = passed)
+                            onAnswerSubmitted("BAI", passed)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.matchGreen, contentColor = Color.White),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("✓ BAI, bat dator", fontWeight = FontWeight.Bold)
+                    }
+                    Button(
+                        onClick = {
+                            val passed = exercise.expectedBoolAnswer == false
+                            submittedResult = ExerciseCheckResult(isValidPattern = true, allPassed = passed)
+                            onAnswerSubmitted("EZ", passed)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.errorRed, contentColor = Color.White),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("✗ EZ, ez dator", fontWeight = FontWeight.Bold)
+                    }
                 }
-
-                Button(
-                    onClick = {
-                        val res = RegexEngine.checkExercise(exercise, userPattern, userReplacement, flags)
-                        submittedResult = res
-                        onAnswerSubmitted(userPattern, res.allPassed)
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = c.accentBlue,
-                        contentColor = Color.White
-                    ),
-                    modifier = Modifier.weight(0.6f)
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Egiaztatu erantzuna", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    OutlinedButton(
+                        onClick = {
+                            val failRes = ExerciseCheckResult(
+                                isValidPattern = true,
+                                allPassed = false,
+                                statusMessage = "Saltatuta — huts egindakoetan gorde da."
+                            )
+                            submittedResult = failRes
+                            onAnswerSubmitted(userPattern, false)
+                        },
+                        border = BorderStroke(1.dp, c.border),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = c.textSecondary),
+                        modifier = Modifier.weight(0.4f)
+                    ) {
+                        Text("Saltatu", fontSize = 13.sp)
+                    }
+
+                    Button(
+                        onClick = {
+                            val res = RegexEngine.checkExercise(exercise, userPattern, userReplacement, flags)
+                            submittedResult = res
+                            onAnswerSubmitted(userPattern, res.allPassed)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = c.accentBlue,
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier.weight(0.6f)
+                    ) {
+                        Text("Egiaztatu erantzuna", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    }
                 }
             }
         } else {

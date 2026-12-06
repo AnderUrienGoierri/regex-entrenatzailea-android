@@ -5,7 +5,9 @@ enum class ExerciseType(val label: String) {
     IRAKURRI("Irakurri"),
     ATERA("Atera"),
     ORDEZKATU("Ordezkatu"),
-    AKATSA("Akatsa")
+    AKATSA("Akatsa"),
+    BAI_EZ("Bai ala Ez?"),
+    GOLFA("Golfa")
 }
 
 enum class ExerciseCategory(val label: String) {
@@ -13,7 +15,8 @@ enum class ExerciseCategory(val label: String) {
     OINARRIZKOA("Oinarrizkoa (G1–G4)"),
     ERTAINA("Ertaina (G5–G8)"),
     AURRERATUA("Aurreratua (G9–G12)"),
-    ETXERAKO("Etxerakoak (E1–E8)")
+    ETXERAKO("Etxerakoak (E1–E8)"),
+    SAIOA_2("2. Saioa · Masters (28)")
 }
 
 data class Exercise(
@@ -38,6 +41,8 @@ data class Exercise(
     val expectedGroups: List<String> = emptyList(),
     val expectedNamedGroups: Map<String, String> = emptyMap(),
     val expectedReplacedText: String? = null,
+    val expectedBoolAnswer: Boolean? = null,
+    val golfParLength: Int? = null,
     val hint: String,
     val theoryRule: String,
     val theoryExplanation: String

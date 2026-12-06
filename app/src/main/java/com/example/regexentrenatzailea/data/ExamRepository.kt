@@ -260,6 +260,15 @@ object ExamRepository {
             .take(count)
 
     /**
+     * Regex Masters (2. Saioa): interactive questions from Session 2 (Bai/Ez, Eraiki, Golfa, Akatsa, Finala).
+     */
+    fun generateSession2Exam(count: Int = 12): List<Exercise> =
+        ExerciseRepository.allExercises
+            .filter { it.category == ExerciseCategory.SAIOA_2 && it.type != ExerciseType.IRAKURRI }
+            .shuffled()
+            .take(count)
+
+    /**
      * Mistake retry exam: only the questions the user previously failed!
      */
     fun generateRetryExam(failedIds: Set<String>): List<Exercise> =

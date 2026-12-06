@@ -343,6 +343,8 @@ fun ExerciseTypeBadge(type: ExerciseType) {
         ExerciseType.ATERA -> c.groupPurple
         ExerciseType.ORDEZKATU -> c.warnAmber
         ExerciseType.AKATSA -> c.errorRed
+        ExerciseType.BAI_EZ -> c.matchGreen
+        ExerciseType.GOLFA -> c.warnAmber
     }
     Surface(
         color = color.copy(alpha = if (c.isDark) 0.16f else 0.12f),

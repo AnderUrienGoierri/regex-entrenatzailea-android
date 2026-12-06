@@ -98,6 +98,7 @@ fun ExerciseDetailScreen(
     }
     var showHint by remember(exercise.id) { mutableStateOf(false) }
     var showSolution by remember(exercise.id) { mutableStateOf(false) }
+    var selectedBoolChoice by remember(exercise.id) { mutableStateOf<Boolean?>(null) }
 
     val checkResult = remember(exercise.id, userPattern, userReplacement, flags) {
         RegexEngine.checkExercise(exercise, userPattern, userReplacement, flags)
@@ -109,7 +110,7 @@ fun ExerciseDetailScreen(
         }
     }
     LaunchedEffect(checkResult.allPassed) {
-        if (checkResult.allPassed && exercise.type != ExerciseType.IRAKURRI && !isCompleted) {
+        if (checkResult.allPassed && exercise.type != ExerciseType.IRAKURRI && exercise.type != ExerciseType.BAI_EZ && !isCompleted) {
             onMarkCompleted(exercise.id, true)
         }
     }
@@ -175,16 +176,135 @@ fun ExerciseDetailScreen(
             }
         }
 
-        RegexInputBar(
-            pattern = userPattern,
-            onPatternChange = { userPattern = it },
-            flags = flags,
-            onFlagsChange = { flags = it },
-            isValid = checkResult.isValidPattern,
-            errorMessage = checkResult.errorMessage
-        )
+        if (exercise.type == ExerciseType.BAI_EZ) {
+            // Interactive BAI ala EZ? quiz card (Berotzea)
+            Surface(
+                color = c.surface,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, c.accentBlue.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("REGEXA:", color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    RegexCodePill(regex = exercise.solutionRegex)
+                    Text("TESTUA:", color = c.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    if (selectedBoolChoice != null && exercise.expectedBoolAnswer == true && exercise.testText != null) {
+                        HighlightedText(
+                            text = exercise.testText,
+                            matches = checkResult.evalResult?.matches ?: emptyList()
+                        )
+                    } else {
+                        InlineCodePill(code = exercise.testText ?: "", color = c.textPrimary)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                selectedBoolChoice = true
+                                if (exercise.expectedBoolAnswer == true && !isCompleted) {
+                                    onMarkCompleted(exercise.id, true)
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = c.matchGreen,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("✓ BAI, bat dator", fontWeight = FontWeight.Bold)
+                        }
+                        Button(
+                            onClick = {
+                                selectedBoolChoice = false
+                                if (exercise.expectedBoolAnswer == false && !isCompleted) {
+                                    onMarkCompleted(exercise.id, true)
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = c.errorRed,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("✗ EZ, ez dator", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (selectedBoolChoice != null) {
+                        val isRight = selectedBoolChoice == exercise.expectedBoolAnswer
+                        Surface(
+                            color = if (isRight) c.matchGreenBg else c.errorRedBg,
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, if (isRight) c.matchGreen else c.errorRed),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text(
+                                    text = if (isRight) "ZUZENA!" else "OKERRA! Saiatu ulertzen zergatik:",
+                                    color = if (isRight) c.matchGreen else c.errorRed,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 13.5.sp
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = exercise.theoryExplanation,
+                                    color = c.textPrimary,
+                                    fontSize = 12.5.sp,
+                                    lineHeight = 18.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if (exercise.type == ExerciseType.GOLFA && exercise.golfParLength != null) {
+                val len = userPattern.length
+                val par = exercise.golfParLength
+                val underPar = checkResult.allPassed && len <= par
+                Surface(
+                    color = if (underPar) c.matchGreenBg else c.warnAmber.copy(alpha = 0.12f),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, if (underPar) c.matchGreen else c.warnAmber.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (underPar) "Bikain! Golf Par lortuta!" else "Regex Golfa · Ahalik eta laburrena!",
+                            color = if (underPar) c.matchGreen else c.warnAmber,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp
+                        )
+                        Text(
+                            text = "$len kar. (Par ≤ $par)",
+                            color = if (underPar) c.matchGreen else c.textPrimary,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp
+                        )
+                    }
+                }
+            }
 
-        QuickSymbolBar(onInsert = { sym -> userPattern += sym })
+            RegexInputBar(
+                pattern = userPattern,
+                onPatternChange = { userPattern = it },
+                flags = flags,
+                onFlagsChange = { flags = it },
+                isValid = checkResult.isValidPattern,
+                errorMessage = checkResult.errorMessage
+            )
+
+            QuickSymbolBar(onInsert = { sym -> userPattern += sym })
+        }
 
         if (exercise.type == ExerciseType.ORDEZKATU) {
             Surface(
@@ -235,7 +355,7 @@ fun ExerciseDetailScreen(
             }
         }
 
-        if (userPattern.isNotBlank() && checkResult.isValidPattern && exercise.type != ExerciseType.IRAKURRI) {
+        if (userPattern.isNotBlank() && checkResult.isValidPattern && exercise.type != ExerciseType.IRAKURRI && exercise.type != ExerciseType.BAI_EZ) {
             val bannerColor = if (checkResult.allPassed) c.matchGreen else c.warnAmber
             val bannerBg = if (checkResult.allPassed) c.matchGreenBg else c.warnAmber.copy(alpha = 0.12f)
             Surface(
@@ -277,7 +397,7 @@ fun ExerciseDetailScreen(
             )
         }
 
-        if (exercise.testText != null) {
+        if (exercise.testText != null && exercise.type != ExerciseType.BAI_EZ) {
             Surface(
                 color = c.surface,
                 shape = RoundedCornerShape(10.dp),
